@@ -27,8 +27,8 @@ export default function VaultPickerModal({
     if (!q) return vaultItems;
 
     return vaultItems.filter((item) => {
-      const tags = [...item.ai_tags, ...item.custom_tags];
-      const tagMatch = tags.some((t) => t.includes(q));
+      const allTags = [...item.ai_tags, ...item.custom_tags];
+      const tagMatch = allTags.some((t) => t.includes(q));
       const noteMatch = item.setup_note?.toLowerCase().includes(q);
       return tagMatch || noteMatch;
     });
@@ -73,60 +73,55 @@ export default function VaultPickerModal({
           ) : (
             filteredVault.map((item) => {
               const alreadyAdded = attachedInspirationIds.has(item.id);
-              const tags = [...item.custom_tags, ...item.ai_tags].slice(0, 3);
+              const isAdding = addingId === item.id;
+              const label =
+                item.setup_note ||
+                [...item.custom_tags, ...item.ai_tags].join(", ") ||
+                "Vault pose";
 
               return (
-                <div
+                <button
                   key={item.id}
-                  className="border border-zinc-300 bg-white overflow-hidden flex flex-col justify-between"
+                  type="button"
+                  disabled={alreadyAdded || isAdding}
+                  onClick={() => onAddInspiration(item)}
+                  className={`group text-left border bg-white overflow-hidden flex flex-col justify-between transition ${
+                    alreadyAdded
+                      ? "border-red-600/70 opacity-80 cursor-default"
+                      : isAdding
+                      ? "border-yellow-400 bg-yellow-50/40"
+                      : "border-zinc-300 hover:border-zinc-950 cursor-pointer"
+                  }`}
                 >
                   <div>
-                    <div className="w-full h-36 border-b border-zinc-100 bg-zinc-100 flex items-center justify-center p-1">
+                    <div className="relative w-full h-36 border-b border-zinc-100 bg-zinc-100 flex items-center justify-center p-1.5">
                       <img
                         src={item.image_url}
-                        alt={tags.join(", ") || "Vault pose"}
+                        alt={label}
                         className="max-w-full max-h-full object-contain"
                         loading="lazy"
                       />
-                    </div>
-                    <div className="p-2.5 space-y-1">
-                      {item.setup_note && (
-                        <p className="text-[11px] text-zinc-800 line-clamp-2">
-                          {item.setup_note}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap gap-1">
-                        {tags.map((t) => (
-                          <span
-                            key={t}
-                            className="text-[10px] font-medium text-zinc-500"
-                          >
-                            #{t}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
 
-                  <div className="p-2.5 pt-0">
-                    <button
-                      type="button"
-                      disabled={alreadyAdded || addingId === item.id}
-                      onClick={() => onAddInspiration(item)}
-                      className={`w-full border py-1.5 text-xs font-bold uppercase tracking-wider transition ${
-                        alreadyAdded
-                          ? "border-red-600 bg-red-50 text-red-700 cursor-default"
-                          : "border-zinc-950 bg-yellow-400 text-zinc-950 hover:bg-yellow-300"
-                      }`}
-                    >
-                      {alreadyAdded
-                        ? "In Checklist"
-                        : addingId === item.id
-                        ? "Adding..."
-                        : "+ Add Shot"}
-                    </button>
+                      <span
+                        className={`absolute top-1.5 right-1.5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider border ${
+                          alreadyAdded
+                            ? "border-red-600 bg-red-600 text-white"
+                            : isAdding
+                            ? "border-zinc-950 bg-yellow-400 text-zinc-950"
+                            : "border-zinc-950 bg-white/95 text-zinc-950 group-hover:bg-yellow-400"
+                        }`}
+                      >
+                        {alreadyAdded ? "Added" : isAdding ? "Adding..." : "+ Add"}
+                      </span>
+                    </div>
+
+                    {item.setup_note && (
+                      <p className="p-2 text-[11px] text-zinc-800 line-clamp-2 leading-snug">
+                        {item.setup_note}
+                      </p>
+                    )}
                   </div>
-                </div>
+                </button>
               );
             })
           )}

@@ -413,13 +413,14 @@ export default function ProjectsTab({
     }
   };
 
-  if (activeProject) {
+if (activeProject) {
     const progressPct =
       shots.length > 0 ? Math.round((takenCount / shots.length) * 100) : 0;
 
     return (
-      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-4">
-        <div className="border border-zinc-300 bg-white p-4 space-y-3">
+      <div className="max-w-2xl mx-auto px-4 pt-4 space-y-5">
+        {/* Clean Project Header (No Box) */}
+        <div className="border-b border-zinc-200 pb-4 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <button
               type="button"
@@ -454,10 +455,10 @@ export default function ProjectsTab({
 
           <div className="flex items-baseline justify-between gap-2">
             <div className="min-w-0">
-              <h2 className="text-lg font-bold leading-tight text-zinc-950 truncate">
+              <h2 className="text-xl font-bold leading-tight text-zinc-950 truncate">
                 {activeProject.title}
               </h2>
-              <p className="text-xs text-zinc-600">
+              <p className="text-xs text-zinc-600 mt-0.5">
                 {[
                   activeProject.client_name &&
                     `For ${activeProject.client_name}`,
